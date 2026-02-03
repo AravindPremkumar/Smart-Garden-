@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block title %}Health Report - Smart Garden{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-8">
+    <div class="glass-card rounded-[3rem] p-8 md:p-12 shadow-2xl relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-64 h-64 bg-green-50 rounded-full blur-3xl -mr-32 -mt-32 opacity-50"></div>
+
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-12">
+            <div>
+                <p class="text-xs font-bold text-green-600 uppercase tracking-widest mb-2">Analysis Results</p>
+                <h1 class="text-4xl font-bold text-slate-900">Plant Health Report</h1>
+            </div>
+            <div class="inline-flex items-center gap-3 px-6 py-3 rounded-2xl font-bold text-lg 
+                {% if report.care_recommendations.status == 'Healthy' %}bg-green-100 text-green-700
+                {% else %}bg-orange-100 text-orange-700{% endif %}">
+                <span class="w-3 h-3 rounded-full animate-ping bg-current"></span>
+                Status: {{ report.care_recommendations.status }}
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
+            <div class="p-6 bg-slate-50 rounded-3xl border border-slate-100">
+                <p class="text-xs font-bold text-slate-400 uppercase mb-2">Leaf Condition</p>
+                <p class="text-xl font-bold text-slate-900">{{ report.leaf_condition }}</p>
+            </div>
+            <div class="p-6 bg-slate-50 rounded-3xl border border-slate-100">
+                <p class="text-xs font-bold text-slate-400 uppercase mb-2">Plant Color</p>
+                <p class="text-xl font-bold text-slate-900">{{ report.plant_color }}</p>
+            </div>
+            <div class="p-6 bg-slate-50 rounded-3xl border border-slate-100">
+                <p class="text-xs font-bold text-slate-400 uppercase mb-2">Soil Moisture</p>
+                <p class="text-xl font-bold text-slate-900">{{ report.soil_dryness }}</p>
+            </div>
+        </div>
+
+        <div class="space-y-6">
+            <h3 class="text-2xl font-bold text-slate-900 flex items-center gap-3">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-green-500" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944v12" />
+                </svg>
+                Care Recommendations
+            </h3>
+            <div class="grid grid-cols-1 gap-4">
+                {% for tip in report.care_recommendations.tips %}
+                <div class="p-6 bg-green-50/50 rounded-2xl border-l-4 border-green-500 text-green-800 leading-relaxed">
+                    {{ tip }}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="mt-12 pt-8 border-t border-slate-100">
+            <div class="flex items-center gap-4 text-slate-500">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <p class="text-sm font-medium">Generated on {{ report.created_at|date:"F d, Y at H:i" }}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="flex justify-center gap-4">
+        <a href="{% url 'plant_monitor' %}"
+            class="px-8 py-4 bg-white border border-slate-200 rounded-2xl font-bold text-slate-600 hover:bg-slate-50 transition-all">
+            New Check
+        </a>
+        <a href="{% url 'dashboard' %}"
+            class="px-8 py-4 btn-primary text-white rounded-2xl font-bold shadow-lg shadow-green-200">
+            Back to Dashboard
+        </a>
+    </div>
+</div>
+{% endblock %}

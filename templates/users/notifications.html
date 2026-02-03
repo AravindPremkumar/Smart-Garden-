@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+
+{% block title %}Notifications - Smart Garden{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-12 pb-24">
+    <!-- Header Section -->
+    <header class="flex flex-col md:flex-row md:items-end justify-between gap-8 border-b border-slate-100 pb-10">
+        <div class="space-y-4">
+            <nav class="flex items-center gap-2 text-sm font-bold text-green-600 uppercase tracking-widest">
+                <a href="{% url 'dashboard' %}" class="hover:underline">Dashboard</a>
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd"
+                        d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
+                        clip-rule="evenodd" />
+                </svg>
+                <span>Alerts & Reminders</span>
+            </nav>
+            <h1 class="text-5xl font-black text-slate-900 leading-tight">Garden <span
+                    class="text-green-600">Notifications</span></h1>
+            <p class="text-slate-500 text-lg max-w-xl">Stay updated with real-time alerts for your garden's health and
+                maintenance.</p>
+        </div>
+    </header>
+
+    <div class="space-y-6">
+        {% for note in notifications %}
+        <div
+            class="bg-white rounded-[2rem] p-8 shadow-xl shadow-slate-200/50 border border-slate-50 flex items-start gap-6 transition-all hover:bg-slate-50 relative overflow-hidden group {% if not note.is_read %}border-green-200 bg-green-50/30{% endif %}">
+            <div class="w-14 h-14 rounded-2xl flex items-center justify-center text-2xl flex-shrink-0 shadow-lg 
+                {% if note.notification_type == 'Watering' %}bg-blue-100 text-blue-600 shadow-blue-100
+                {% elif note.notification_type == 'Fertilizing' %}bg-purple-100 text-purple-600 shadow-purple-100
+                {% elif note.notification_type == 'Pruning' %}bg-orange-100 text-orange-600 shadow-orange-100
+                {% elif note.notification_type == 'Seasonal' %}bg-cyan-100 text-cyan-600 shadow-cyan-100
+                {% else %}bg-green-100 text-green-600 shadow-green-100{% endif %}">
+                {% if note.notification_type == 'Watering' %}💧
+                {% elif note.notification_type == 'Fertilizing' %}⚡
+                {% elif note.notification_type == 'Pruning' %}✂️
+                {% elif note.notification_type == 'Seasonal' %}❄️
+                {% else %}🔔{% endif %}
+            </div>
+
+            <div class="flex-1 space-y-2">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p
+                            class="text-xs font-black uppercase tracking-widest bg-white px-2 py-1 rounded-md inline-block shadow-sm text-slate-400 mb-2">
+                            {{ note.notification_type }}</p>
+                        <h3 class="text-xl font-black text-slate-900 leading-tight">{{ note.title }}</h3>
+                        {% if not note.is_read %}
+                        <span
+                            class="inline-block w-2 h-2 bg-green-500 rounded-full ml-2 align-middle animate-pulse"></span>
+                        {% endif %}
+                    </div>
+                    <span class="text-xs font-bold text-slate-400">{{ note.created_at|timesince }} ago</span>
+                </div>
+                <p class="text-slate-600 leading-relaxed">{{ note.message }}</p>
+
+                {% if not note.is_read %}
+                <div class="pt-4">
+                    <a href="{% url 'mark_notification_read' note.pk %}"
+                        class="inline-flex items-center gap-2 text-xs font-black uppercase tracking-widest text-green-600 hover:text-green-800 transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd"
+                                d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                                clip-rule="evenodd" />
+                        </svg>
+                        Mark as Read
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% empty %}
+        <div class="p-20 text-center bg-slate-50 rounded-[3rem] border-2 border-dashed border-slate-200">
+            <div
+                class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center text-slate-300 mx-auto mb-6 text-2xl">
+                ✓</div>
+            <h3 class="text-xl font-bold text-slate-900 mb-2">All Clear!</h3>
+            <p class="text-slate-400 font-medium">You're up to date with all garden alerts.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

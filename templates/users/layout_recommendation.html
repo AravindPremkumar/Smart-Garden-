@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+
+{% block title %}Layout Plan - Smart Garden{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+    <header class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+            <h1 class="text-3xl font-bold text-slate-900">Custom Layout Plan</h1>
+            <p class="text-slate-500">Based on your garden scan and preferences.</p>
+        </div>
+        <div>
+            <a href="{% url 'garden_budget' garden_image.pk %}"
+                class="btn-primary text-white px-8 py-3 rounded-xl font-bold flex items-center gap-2 shadow-lg shadow-green-200">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+                </svg>
+                View Budget & Shop
+            </a>
+        </div>
+    </header>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div class="lg:col-span-2 space-y-6">
+            <div class="glass-card rounded-[2rem] overflow-hidden relative" id="layout-container">
+                <img src="{{ garden_image.image.url }}" alt="Garden" class="w-full h-auto block" id="layout-image">
+                <canvas id="layout-overlay" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+            </div>
+
+            <div class="glass-card rounded-3xl p-8">
+                <h3 class="text-xl font-bold mb-6">Seasonal Planting Chart</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    {% for item in layout.recommendation_data.seasonal_charts %}
+                    <div class="bg-slate-50 p-5 rounded-2xl border border-slate-100">
+                        <p class="font-bold text-slate-900 mb-3 text-sm uppercase tracking-wider">{{ item.season }}</p>
+                        <ul class="space-y-2">
+                            {% for flower in item.flowers %}
+                            <li class="flex items-center gap-2 text-slate-600 text-sm">
+                                <div class="w-1.5 h-1.5 bg-green-500 rounded-full"></div>
+                                {{ flower }}
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="space-y-6">
+            <div class="glass-card rounded-3xl p-6">
+                <h3 class="text-xl font-bold mb-4">Color Palette</h3>
+                <div class="p-4 bg-slate-50 rounded-2xl mb-4">
+                    <p class="text-sm font-bold text-slate-900 mb-1">{{ layout.recommendation_data.color_scheme.title }}
+                    </p>
+                    <div class="flex gap-2 mt-3">
+                        {% for color in layout.recommendation_data.color_scheme.colors %}
+                        <div class="w-10 h-10 rounded-lg shadow-sm"
+                            style="--bg-color: {{ color }}; background-color: var(--bg-color);" title="{{ color }}">
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-card rounded-3xl p-6">
+                <h3 class="text-xl font-bold mb-4">Height Arrangement</h3>
+                <div class="space-y-4">
+                    <div>
+                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">Back Row (Tall)
+                        </p>
+                        <div class="flex flex-wrap gap-2">
+                            {% for p in layout.recommendation_data.height_arrangement.back %}
+                            <span class="px-3 py-1 bg-white border border-slate-200 rounded-lg text-xs font-medium">{{ p
+                                }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div>
+                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">Middle Row</p>
+                        <div class="flex flex-wrap gap-2">
+                            {% for p in layout.recommendation_data.height_arrangement.middle %}
+                            <span class="px-3 py-1 bg-white border border-slate-200 rounded-lg text-xs font-medium">{{ p
+                                }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div>
+                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">Front Row (Short)
+                        </p>
+                        <div class="flex flex-wrap gap-2">
+                            {% for p in layout.recommendation_data.height_arrangement.front %}
+                            <span class="px-3 py-1 bg-white border border-slate-200 rounded-lg text-xs font-medium">{{ p
+                                }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const layoutData = JSON.parse('{{ layout_data_json|escapejs }}');
+    const canvas = document.getElementById('layout-overlay');
+    const ctx = canvas.getContext('2d');
+    const img = document.getElementById('layout-image');
+
+    function drawLayout() {
+        canvas.width = img.clientWidth;
+        canvas.height = img.clientHeight;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        const w = canvas.width;
+        const h = canvas.height;
+
+        layoutData.flower_placements.forEach(point => {
+            const px = point.x * w / 100;
+            const py = point.y * h / 100;
+
+            // Draw Glow
+            const gradient = ctx.createRadialGradient(px, py, 0, px, py, 30);
+            gradient.addColorStop(0, point.color + '66');
+            gradient.addColorStop(1, 'transparent');
+            ctx.fillStyle = gradient;
+            ctx.beginPath();
+            ctx.arc(px, py, 30, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Draw Point
+            ctx.beginPath();
+            ctx.arc(px, py, 8, 0, Math.PI * 2);
+            ctx.fillStyle = point.color;
+            ctx.fill();
+            ctx.strokeStyle = 'white';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // Label
+            ctx.fillStyle = 'white';
+            ctx.shadowColor = 'black';
+            ctx.shadowBlur = 4;
+            ctx.font = 'bold 12px Outfit';
+            ctx.textAlign = 'center';
+            ctx.fillText(point.name, px, py - 18);
+        });
+    }
+
+    img.onload = drawLayout;
+    window.onresize = drawLayout;
+    if (img.complete) drawLayout();
+</script>
+{% endblock %}

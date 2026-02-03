@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+
+{% block title %}User Management - Smart Admin{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+    <header class="flex items-center justify-between">
+        <div>
+            <h1 class="text-3xl font-bold text-slate-900">User Management</h1>
+            <p class="text-slate-500 mt-1">Manage user access and monitor activity.</p>
+        </div>
+        <a href="{% url 'admin_dashboard' %}"
+            class="text-slate-500 hover:text-purple-600 font-medium flex items-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+            </svg>
+            Back to Dashboard
+        </a>
+    </header>
+
+    <div class="glass-card rounded-3xl overflow-hidden p-8">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left">
+                <thead>
+                    <tr class="text-slate-500 text-sm border-b border-slate-200">
+                        <th class="py-4 font-bold pl-4">User</th>
+                        <th class="py-4 font-bold">Role</th>
+                        <th class="py-4 font-bold">Status</th>
+                        <th class="py-4 font-bold">Joined</th>
+                        <th class="py-4 font-bold">Last Login</th>
+                        <th class="py-4 font-bold text-right pr-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="text-slate-600">
+                    {% for u in users %}
+                    <tr class="border-b border-slate-100 last:border-0 hover:bg-slate-50 transition-colors group">
+                        <td class="py-4 pl-4">
+                            <div class="flex items-center gap-3">
+                                <div
+                                    class="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center text-slate-500 font-bold uppercase">
+                                    {{ u.username|slice:":2" }}
+                                </div>
+                                <div>
+                                    <p class="font-bold text-slate-900">{{ u.username }}</p>
+                                    <p class="text-xs text-slate-500">{{ u.email }}</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="py-4">
+                            {% if u.role == 'admin' %}
+                            <span
+                                class="bg-purple-100 text-purple-700 px-3 py-1 rounded-full text-xs font-bold uppercase">Admin</span>
+                            {% else %}
+                            <span
+                                class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-xs font-bold uppercase">User</span>
+                            {% endif %}
+                        </td>
+                        <td class="py-4">
+                            {% if u.is_active %}
+                            <span class="flex items-center gap-1.5 text-green-600 text-sm font-bold">
+                                <span class="w-2 h-2 rounded-full bg-green-500"></span> Active
+                            </span>
+                            {% else %}
+                            <span class="flex items-center gap-1.5 text-red-500 text-sm font-bold">
+                                <span class="w-2 h-2 rounded-full bg-red-500"></span> Inactive
+                            </span>
+                            {% endif %}
+                        </td>
+                        <td class="py-4 text-sm">{{ u.date_joined|date:"M d, Y" }}</td>
+                        <td class="py-4 text-sm">
+                            {% if u.last_login %}
+                            {{ u.last_login|timesince }} ago
+                            {% else %}
+                            Never
+                            {% endif %}
+                        </td>
+                        <td class="py-4 text-right pr-4">
+                            {% if not u.is_superuser %} <!-- Prevent locking out superuser -->
+                            {% if u.is_active %}
+                            <a href="{% url 'toggle_user_status' u.pk %}"
+                                class="px-4 py-2 bg-red-50 text-red-600 rounded-lg text-xs font-bold hover:bg-red-100 transition-colors">
+                                Deactivate
+                            </a>
+                            {% else %}
+                            <a href="{% url 'toggle_user_status' u.pk %}"
+                                class="px-4 py-2 bg-green-50 text-green-600 rounded-lg text-xs font-bold hover:bg-green-100 transition-colors">
+                                Activate
+                            </a>
+                            {% endif %}
+                            {% else %}
+                            <span class="text-xs text-slate-400 font-medium italic">Protected</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="py-8 text-center text-slate-400">No registered users found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

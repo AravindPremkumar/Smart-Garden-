@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block title %}Upload Leaf - Smart Garden{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto">
+    <div class="glass-card rounded-[2.5rem] p-12 text-center relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-64 h-64 bg-green-50 rounded-full blur-3xl -mr-32 -mt-32 opacity-50"></div>
+
+        <div class="inline-flex p-5 bg-green-100 rounded-3xl text-green-600 mb-8">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-12 h-12" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04M12 2.944V12m0 0l4.992-4.993M12 12l-4.992-4.993" />
+            </svg>
+        </div>
+
+        <h1 class="text-4xl font-bold text-slate-900 mb-4">Plant Health Scan</h1>
+        <p class="text-slate-500 text-lg mb-10 max-w-lg mx-auto">Upload a close-up photo of a plant leaf. Our AI will
+            analyze it to detect diseases and provide a professional treatment plan.</p>
+
+        <form method="post" enctype="multipart/form-data" class="space-y-8">
+            {% csrf_token %}
+
+            <div id="dropzone" class="relative group cursor-pointer">
+                <input type="file" name="image" id="id_image" class="hidden" accept="image/*" required>
+                <div
+                    class="border-2 border-dashed border-slate-200 rounded-[2rem] p-16 group-hover:border-green-400 group-hover:bg-green-50/50 transition-all duration-300">
+                    <div id="preview-container" class="hidden absolute inset-0 p-4">
+                        <img id="image-preview" src="#" alt="Preview"
+                            class="w-full h-full object-cover rounded-[1.5rem]">
+                        <button type="button" onclick="resetFile(event)"
+                            class="absolute top-8 right-8 bg-white/90 backdrop-blur p-2 rounded-xl shadow-lg text-red-500 hover:scale-110 transition-transform">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24"
+                                stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+
+                    <div id="upload-content">
+                        <p class="text-xl font-semibold text-slate-700 mb-2">Select Leaf Photo</p>
+                        <p class="text-slate-400">JPG or PNG (Close-up works best)</p>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit"
+                class="w-full btn-primary text-white py-5 rounded-2xl font-bold text-xl shadow-lg shadow-green-200">
+                Diagnose Plant
+            </button>
+        </form>
+    </div>
+</div>
+
+<script>
+    const dropzone = document.getElementById('dropzone');
+    const input = document.getElementById('id_image');
+    const previewContainer = document.getElementById('preview-container');
+    const imagePreview = document.getElementById('image-preview');
+    const uploadContent = document.getElementById('upload-content');
+
+    dropzone.addEventListener('click', () => input.click());
+
+    input.addEventListener('change', function (e) {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                imagePreview.src = e.target.result;
+                previewContainer.classList.remove('hidden');
+                uploadContent.classList.add('opacity-0');
+            }
+            reader.readAsDataURL(file);
+        }
+    });
+
+    function resetFile(e) {
+        e.stopPropagation();
+        input.value = '';
+        previewContainer.classList.add('hidden');
+        uploadContent.classList.remove('opacity-0');
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block title %}Plant Monitor - Smart Garden{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto space-y-12">
+    <div class="text-center space-y-4">
+        <h1 class="text-4xl font-bold text-slate-900">Plant Health Monitor</h1>
+        <p class="text-slate-500 text-lg">Manually track your plant's condition for personalized care tips.</p>
+    </div>
+
+    <div class="glass-card rounded-[2.5rem] p-10 md:p-12 shadow-2xl relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-green-400 to-emerald-500"></div>
+
+        <form method="post" class="space-y-8">
+            {% csrf_token %}
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                {% for field in form %}
+                <div class="space-y-2">
+                    <label class="block text-sm font-bold text-slate-700 ml-1">{{ field.label }}</label>
+                    <div class="relative group">
+                        {{ field }}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <button type="submit"
+                class="w-full btn-primary text-white py-5 rounded-2xl font-bold text-xl shadow-lg shadow-green-200 transition-all hover:scale-[1.02]">
+                Generate Health Report
+            </button>
+        </form>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="p-6 bg-white rounded-3xl border border-slate-100 flex items-center gap-4">
+            <div class="w-12 h-12 bg-green-100 rounded-2xl flex items-center justify-center text-green-600">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                </svg>
+            </div>
+            <div>
+                <p class="text-xs font-bold text-slate-400 uppercase">Step 1</p>
+                <p class="font-bold text-slate-900">Input Data</p>
+            </div>
+        </div>
+        <div class="p-6 bg-white rounded-3xl border border-slate-100 flex items-center gap-4">
+            <div class="w-12 h-12 bg-blue-100 rounded-2xl flex items-center justify-center text-blue-600">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4" />
+                </svg>
+            </div>
+            <div>
+                <p class="text-xs font-bold text-slate-400 uppercase">Step 2</p>
+                <p class="font-bold text-slate-900">Analyze</p>
+            </div>
+        </div>
+        <div class="p-6 bg-white rounded-3xl border border-slate-100 flex items-center gap-4">
+            <div class="w-12 h-12 bg-purple-100 rounded-2xl flex items-center justify-center text-purple-600">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+            </div>
+            <div>
+                <p class="text-xs font-bold text-slate-400 uppercase">Step 3</p>
+                <p class="font-bold text-slate-900">Get Advice</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

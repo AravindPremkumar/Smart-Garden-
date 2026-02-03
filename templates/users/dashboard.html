@@ -1,0 +1,212 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Smart Garden{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+    <header class="flex items-center justify-between">
+        <div>
+            <h1 class="text-4xl font-bold text-slate-900">Hello, {{ user.username }}!</h1>
+            <p class="text-slate-500 mt-1">Here is what's happening in your garden today.</p>
+        </div>
+        <div class="flex gap-3">
+            <a href="{% url 'upload_garden' %}"
+                class="bg-white border border-slate-200 px-6 py-3 rounded-xl font-bold flex items-center gap-2 hover:bg-slate-50 transition-all shadow-sm">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-green-600" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+                Garden Scan
+            </a>
+            <a href="{% url 'upload_leaf' %}"
+                class="btn-primary text-white px-6 py-3 rounded-xl font-bold flex items-center gap-2 shadow-lg">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                </svg>
+                Health Check
+            </a>
+        </div>
+    </header>
+
+    <!-- Stats Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="glass-card p-6 rounded-3xl">
+            <div class="flex items-center gap-4">
+                <div class="p-3 bg-blue-100 rounded-2xl text-blue-600">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M7 20h10" />
+                        <path d="M10 20c5.5-2.5 8-6.4 8-12a4 4 0 0 0-8 0c0 5.6 2.5 9.5 8 12Z" />
+                        <path d="M10 20c-5.5-2.5-8-6.4-8-12a4 4 0 0 1 8 0c0 5.6-2.5 9.5-8 12Z" />
+                        <path d="M12 20v-9" />
+                    </svg>
+                </div>
+                <div>
+                    <p class="text-sm font-medium text-slate-500">Garden Size</p>
+                    <p class="text-xl font-bold text-slate-900">{{ user.garden_size|default:"Not set" }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="glass-card p-6 rounded-3xl">
+            <div class="flex items-center gap-4">
+                <div class="p-3 bg-orange-100 rounded-2xl text-orange-600">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                        <circle cx="12" cy="10" r="3" />
+                    </svg>
+                </div>
+                <div>
+                    <p class="text-sm font-medium text-slate-500">Location</p>
+                    <p class="text-xl font-bold text-slate-900">{{ user.location|default:"Not set" }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="glass-card p-6 rounded-3xl">
+            <div class="flex items-center gap-4">
+                <div class="p-3 bg-purple-100 rounded-2xl text-purple-600">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <div>
+                    <p class="text-sm font-medium text-slate-500">Diagnosed Plants</p>
+                    <p class="text-xl font-bold text-slate-900">{{ leaf_analyses.count }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div class="lg:col-span-2 space-y-6">
+            <section class="glass-card rounded-3xl p-8">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-2xl font-bold">Plant Health Overview</h2>
+                    <a href="{% url 'upload_leaf' %}"
+                        class="text-green-600 font-bold hover:underline text-sm flex items-center gap-1">
+                        New Health Check
+                    </a>
+                </div>
+
+                {% if leaf_analyses %}
+                <div class="space-y-4">
+                    {% for leaf in leaf_analyses|slice:":3" %}
+                    <div
+                        class="flex items-center justify-between p-4 bg-slate-50/50 rounded-2xl border border-slate-100 hover:bg-white hover:shadow-md transition-all group">
+                        <div class="flex items-center gap-4">
+                            <div class="w-16 h-16 rounded-xl overflow-hidden shadow-inner">
+                                <img src="{{ leaf.image.url }}" alt="Leaf" class="w-full h-full object-cover">
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-slate-900">{{ leaf.disease_name|default:"Analyzing..." }}</h3>
+                                <p class="text-xs text-slate-500">{{ leaf.uploaded_at|date:"M d, Y" }}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-4">
+                            <span class="px-3 py-1 rounded-full text-xs font-bold 
+                                {% if leaf.severity == 'Safe' %}bg-green-100 text-green-700
+                                {% elif leaf.severity == 'Low' %}bg-yellow-100 text-yellow-700
+                                {% elif leaf.severity == 'Medium' %}bg-orange-100 text-orange-700
+                                {% else %}bg-red-100 text-red-700{% endif %}">
+                                {{ leaf.severity }}
+                            </span>
+                            <a href="{% url 'leaf_results' leaf.pk %}"
+                                class="p-2 bg-white rounded-lg border border-slate-200 text-slate-400 group-hover:text-green-600 group-hover:border-green-200 transition-colors">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24"
+                                    stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M9 5l7 7-7 7" />
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div
+                    class="h-48 flex flex-col items-center justify-center border-2 border-dashed border-slate-200 rounded-2xl bg-slate-50/50">
+                    <p class="text-slate-400">No health scans yet</p>
+                    <a href="{% url 'upload_leaf' %}" class="mt-4 text-green-600 font-bold hover:underline">Start
+                        Scanning</a>
+                </div>
+                {% endif %}
+            </section>
+
+            <section class="glass-card rounded-3xl p-8">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-2xl font-bold">Your Garden Scans</h2>
+                    <a href="{% url 'upload_garden' %}" class="text-green-600 font-bold hover:underline text-sm">New
+                        Scan</a>
+                </div>
+
+                {% if images %}
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                    {% for img in images %}
+                    <a href="{% url 'analyze_garden' img.pk %}"
+                        class="relative group aspect-square rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300">
+                        <img src="{{ img.image.url }}" alt="Scan"
+                            class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                        <div
+                            class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4">
+                            <p class="text-white text-xs font-medium">{{ img.uploaded_at|date:"M d, Y" }}</p>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-10 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
+                    <p class="text-slate-400">No scans yet. Try your first AI garden scan!</p>
+                </div>
+                {% endif %}
+            </section>
+        </div>
+        <div class="space-y-6">
+            <section class="glass-card rounded-3xl p-8">
+                <h3 class="text-xl font-bold mb-4">Garden Preferences</h3>
+                <div class="bg-green-50 p-4 rounded-2xl">
+                    <p class="text-green-800 text-sm leading-relaxed italic">
+                        "{{ user.preferences|default:"No preferences set." }}"
+                    </p>
+                </div>
+            </section>
+            <section class="glass-card rounded-3xl p-8 bg-slate-900 text-white shadow-2xl shadow-slate-200">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-xl font-bold">Latest Alert</h3>
+                    <a href="{% url 'notifications' %}" class="text-green-400 text-xs font-bold hover:underline">View
+                        All</a>
+                </div>
+                <div class="p-4 bg-white/5 rounded-2xl border border-white/10 relative overflow-hidden">
+                    <div class="absolute -right-2 -bottom-2 text-white/5 text-6xl">🔔</div>
+                    <div class="relative z-10">
+                        <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">Priority</p>
+                        <p class="text-sm font-black text-white leading-tight">Check your notifications for seasonal
+                            updates.</p>
+                    </div>
+                </div>
+                <a href="{% url 'notifications' %}"
+                    class="block w-full py-3 bg-green-600 rounded-xl text-center text-sm font-bold hover:bg-green-700 transition-all mt-4">Check
+                    Alerts</a>
+            </section>
+            <section class="glass-card rounded-3xl p-8">
+                <h3 class="text-xl font-bold mb-4">Quick Tips</h3>
+                <ul class="space-y-4">
+                    <li class="flex items-start gap-3">
+                        <div class="w-2 h-2 mt-2 bg-green-500 rounded-full"></div>
+                        <p class="text-sm text-slate-600">Morning is the best time to water your plants.</p>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <div class="w-2 h-2 mt-2 bg-green-500 rounded-full"></div>
+                        <p class="text-sm text-slate-600">Check soil moisture before watering.</p>
+                    </li>
+                </ul>
+            </section>
+        </div>
+    </div>
+</div>
+{% endblock %}

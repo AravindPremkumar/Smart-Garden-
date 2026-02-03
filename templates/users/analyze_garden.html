@@ -1,0 +1,173 @@
+{% extends 'base.html' %}
+
+{% block title %}Analyze Garden - Smart Garden{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+    <header class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+            <h1 class="text-3xl font-bold text-slate-900">Garden AI Analysis</h1>
+            <p class="text-slate-500">Visual breakdown of your garden's potential.</p>
+        </div>
+        <div class="flex gap-3">
+            <a href="{% url 'layout_recommendation' garden_image.pk %}"
+                class="btn-primary text-white px-6 py-3 rounded-xl font-bold flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M11 4a2 2 0 114 0v1a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 01-1 1h-1a2 2 0 100 4h1a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 01-1-1v-1a2 2 0 10-4 0v1a1 1 0 01-1 1H7a1 1 0 01-1-1v-3a1 1 0 00-1-1H4a2 2 0 110-4h1a1 1 0 001-1V7a1 1 0 011-1h3a1 1 0 001-1V4z" />
+                </svg>
+                Generate Layout Plan
+            </a>
+        </div>
+    </header>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Interactive Image Canvas -->
+        <div class="lg:col-span-2 space-y-4">
+            <div class="glass-card rounded-3xl overflow-hidden relative" id="analysis-container">
+                <img src="{{ garden_image.image.url }}" alt="Garden Scan" class="w-full h-auto block" id="garden-image">
+                <canvas id="analysis-overlay" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+            </div>
+
+            <div class="flex flex-wrap gap-4">
+                <button onclick="toggleLayer('empty')" id="btn-empty"
+                    class="px-5 py-2 rounded-full border-2 border-orange-400 bg-orange-50 text-orange-700 font-bold text-sm transition-all">
+                    Show Planting Spaces
+                </button>
+                <button onclick="toggleLayer('sun')" id="btn-sun"
+                    class="px-5 py-2 rounded-full border-2 border-yellow-400 bg-yellow-50 text-yellow-700 font-bold text-sm transition-all">
+                    Show Sunlight Map
+                </button>
+                <button onclick="toggleLayer('zones')" id="btn-zones"
+                    class="px-5 py-2 rounded-full border-2 border-green-500 bg-green-50 text-green-700 font-bold text-sm transition-all">
+                    Show Optimal Zones
+                </button>
+            </div>
+        </div>
+
+        <!-- Details Sidebar -->
+        <div class="space-y-6">
+            <div class="glass-card rounded-3xl p-6">
+                <h3 class="text-xl font-bold mb-4 flex items-center gap-2">
+                    <span class="w-2 h-6 bg-orange-400 rounded-full"></span>
+                    Empty Spaces Detected
+                </h3>
+                <div id="labels-empty" class="space-y-3">
+                    <!-- Dynamic -->
+                </div>
+            </div>
+
+            <div class="glass-card rounded-3xl p-6">
+                <h3 class="text-xl font-bold mb-4 flex items-center gap-2">
+                    <span class="w-2 h-6 bg-green-500 rounded-full"></span>
+                    Recommended Zones
+                </h3>
+                <div id="labels-zones" class="space-y-3">
+                    <!-- Dynamic -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const analysisData = {{ analysis_data_json| safe }};
+    const canvas = document.getElementById('analysis-overlay');
+    const ctx = canvas.getContext('2d');
+    const img = document.getElementById('garden-image');
+
+    let activeLayers = {
+        empty: true,
+        sun: false,
+        zones: true
+    };
+
+    function resizeCanvas() {
+        canvas.width = img.clientWidth;
+        canvas.height = img.clientHeight;
+        draw();
+    }
+
+    function toggleLayer(layer) {
+        activeLayers[layer] = !activeLayers[layer];
+        const btn = document.getElementById(`btn-${layer}`);
+        if (activeLayers[layer]) {
+            btn.classList.remove('opacity-50', 'grayscale');
+        } else {
+            btn.classList.add('opacity-50', 'grayscale');
+        }
+        draw();
+    }
+
+    function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const w = canvas.width;
+        const h = canvas.height;
+
+        if (activeLayers.empty) {
+            analysisData.empty_spaces.forEach(box => {
+                ctx.strokeStyle = '#fb923c'; // orange-400
+                ctx.lineWidth = 3;
+                ctx.setLineDash([5, 5]);
+                ctx.strokeRect(box.x * w / 100, box.y * h / 100, box.w * w / 100, box.h * h / 100);
+
+                ctx.fillStyle = 'rgba(251, 146, 60, 0.1)';
+                ctx.fillRect(box.x * w / 100, box.y * h / 100, box.w * w / 100, box.h * h / 100);
+            });
+        }
+
+        if (activeLayers.sun) {
+            analysisData.sunlight_areas.forEach(area => {
+                ctx.fillStyle = area.intensity === 'Full Sun' ? 'rgba(250, 204, 21, 0.3)' : 'rgba(71, 85, 105, 0.4)';
+                ctx.setLineDash([]);
+                ctx.fillRect(area.x * w / 100, area.y * h / 100, area.w * w / 100, area.h * h / 100);
+            });
+        }
+
+        if (activeLayers.zones) {
+            analysisData.planting_zones.forEach(zone => {
+                const px = zone.x * w / 100;
+                const py = zone.y * h / 100;
+
+                ctx.beginPath();
+                ctx.arc(px, py, 15, 0, Math.PI * 2);
+                ctx.fillStyle = '#22c55e';
+                ctx.fill();
+                ctx.strokeStyle = 'white';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+            });
+        }
+    }
+
+    // Populate Sidebar
+    const emptyContainer = document.getElementById('labels-empty');
+    analysisData.empty_spaces.forEach(box => {
+        emptyContainer.innerHTML += `
+            <div class="p-3 bg-orange-50 rounded-xl border border-orange-100">
+                <p class="font-bold text-orange-800 text-sm">${box.label}</p>
+                <p class="text-orange-600 text-xs">${Math.round(box.w * box.h / 10)} sq units estimated</p>
+            </div>
+        `;
+    });
+
+    const zoneContainer = document.getElementById('labels-zones');
+    analysisData.planting_zones.forEach(zone => {
+        zoneContainer.innerHTML += `
+            <div class="p-3 bg-green-50 rounded-xl border border-green-100">
+                <p class="font-bold text-green-800 text-sm">${zone.type}</p>
+                <div class="w-full bg-green-200 h-1.5 rounded-full mt-2">
+                    <div class="bg-green-600 h-1.5 rounded-full" style="width: ${zone.suitability}%"></div>
+                </div>
+                <p class="text-green-600 text-[10px] mt-1 uppercase font-bold tracking-wider">${zone.suitability}% Suitability</p>
+            </div>
+        `;
+    });
+
+    img.onload = resizeCanvas;
+    window.onresize = resizeCanvas;
+    if (img.complete) resizeCanvas();
+
+</script>
+{% endblock %}

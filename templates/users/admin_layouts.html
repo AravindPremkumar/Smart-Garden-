@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block title %}Monitor AI Layouts - Smart Garden{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+    <header class="flex items-center justify-between">
+        <div>
+            <h1 class="text-3xl font-bold text-slate-900">AI Layout Plans</h1>
+            <p class="text-slate-500 mt-1">Review generated garden layouts and suggestions.</p>
+        </div>
+        <a href="{% url 'admin_dashboard' %}" class="text-slate-500 hover:text-slate-700 font-medium">← Back to
+            Dashboard</a>
+    </header>
+
+    <section class="glass-card rounded-3xl p-8">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="text-slate-500 text-sm border-b border-slate-200">
+                        <th class="py-3 font-medium">Layout ID</th>
+                        <th class="py-3 font-medium">User</th>
+                        <th class="py-3 font-medium">Garden Image</th>
+                        <th class="py-3 font-medium">Generated On</th>
+                        <th class="py-3 font-medium">Elements Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="text-slate-600">
+                    {% for layout in layouts %}
+                    <tr class="border-b border-slate-100 last:border-0 hover:bg-slate-50 transition-colors">
+                        <td class="py-4 font-mono text-sm text-slate-400">#{{ layout.id }}</td>
+                        <td class="py-4 font-bold text-slate-900">{{ layout.garden_image.user.username }}</td>
+                        <td class="py-4">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-lg bg-slate-100 overflow-hidden">
+                                    {% if layout.garden_image.image %}
+                                    <img src="{{ layout.garden_image.image.url }}" class="w-full h-full object-cover">
+                                    {% else %}
+                                    <div class="w-full h-full flex items-center justify-center text-slate-400 text-xs">
+                                        No Img</div>
+                                    {% endif %}
+                                </div>
+                                <span class="text-sm">Garden #{{ layout.garden_image.id }}</span>
+                            </div>
+                        </td>
+                        <td class="py-4">{{ layout.created_at|date:"M d, Y" }}</td>
+                        <td class="py-4">
+                            <a href="{% url 'layout_recommendation' layout.garden_image.id %}" target="_blank"
+                                class="bg-blue-50 text-blue-600 px-4 py-2 rounded-xl text-sm font-bold hover:bg-blue-100 transition-colors">
+                                View Layout
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="py-8 text-center text-slate-400">No layouts generated yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% endblock %}
